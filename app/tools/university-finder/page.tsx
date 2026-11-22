@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { UniversityFinderExplorer } from '@/components/site/finder/university-finder-explorer';
 import { getUniversityPrograms } from '@/lib/finder-api';
 
+// Avoid the Next.js 13.5.1 revalidation bug.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'یونیورسٹی فائنڈر',
   description: 'شہر اور پسندیدہ پروگرام کے مطابق پاکستان کی موزوں یونیورسٹی تلاش کریں۔',

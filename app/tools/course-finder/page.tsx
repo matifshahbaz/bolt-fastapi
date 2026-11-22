@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { CourseFinderExplorer } from '@/components/site/finder/course-finder-explorer';
 import { getCourseFinderListings } from '@/lib/finder-api';
 
+// Avoid the Next.js 13.5.1 revalidation bug.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'کورس فائنڈر',
   description: 'اپنی دلچسپی، قیمت اور وقت کے مطابق موزوں آن لائن کورس تلاش کریں۔',

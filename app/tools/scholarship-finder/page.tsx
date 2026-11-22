@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { ScholarshipFinderExplorer } from '@/components/site/finder/scholarship-finder-explorer';
 import { getScholarships } from '@/lib/finder-api';
 
+// Avoid the Next.js 13.5.1 revalidation bug.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'اسکالرشپ فائنڈر',
   description: 'ملک، ڈگری سطح، شعبہ اور آخری تاریخ کے مطابق بین الاقوامی اسکالرشپس تلاش کریں۔',
