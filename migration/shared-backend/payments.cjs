@@ -44,10 +44,25 @@ function createPaymentService({ store, lms, env = {}, mailer = null, now = () =>
     }
   };
   function instructions() {
+    let imported = {};
+    if (env.SHAMA_PAYMENT_INSTRUCTIONS_JSON) {
+      try {
+        imported = JSON.parse(env.SHAMA_PAYMENT_INSTRUCTIONS_JSON);
+        if (!imported || typeof imported !== 'object' || Array.isArray(imported)) throw new Error();
+      } catch (_error) {
+        throw new ApiError(503, 'Payment instructions are not configured');
+      }
+    }
+    const value = (variable, field) => env[variable] !== undefined
+      ? env[variable]
+      : Object.prototype.hasOwnProperty.call(imported, field) ? imported[field] : undefined;
     const config = {
-      jazzcash_number: env.SHAMA_JAZZCASH_NUMBER, bank_name: env.SHAMA_BANK_NAME,
-      bank_account_title: env.SHAMA_BANK_ACCOUNT_TITLE, bank_account_number: env.SHAMA_BANK_ACCOUNT_NUMBER,
-      bank_iban: env.SHAMA_BANK_IBAN, bank_branch: env.SHAMA_BANK_BRANCH,
+      jazzcash_number: value('SHAMA_JAZZCASH_NUMBER', 'jazzcash_number'),
+      bank_name: value('SHAMA_BANK_NAME', 'bank_name'),
+      bank_account_title: value('SHAMA_BANK_ACCOUNT_TITLE', 'bank_account_title'),
+      bank_account_number: value('SHAMA_BANK_ACCOUNT_NUMBER', 'bank_account_number'),
+      bank_iban: value('SHAMA_BANK_IBAN', 'bank_iban'),
+      bank_branch: value('SHAMA_BANK_BRANCH', 'bank_branch'),
     };
     if (Object.values(config).some(value => typeof value !== 'string' || !value.trim())) {
       throw new ApiError(503, 'Payment instructions are not configured');
