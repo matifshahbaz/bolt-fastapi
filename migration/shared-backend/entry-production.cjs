@@ -5,14 +5,14 @@ const { createMysqlStore } = require('./mysql.cjs');
 const { signingKey } = require('./security.cjs');
 const { createHandler } = require('./handler.cjs');
 const { buildPublicContent } = require('./public-content.cjs');
-const { productionReadiness } = require('./production-readiness.cjs');
+const { prepareRuntime } = require('./production-readiness.cjs');
 const { catalogs } = require('./catalogs.cjs');
 
 const handlerKey = Symbol.for('shama.shared-production-handler');
 async function handle(request, path, publicData) {
   try {
     if (!globalThis[handlerKey]) {
-      const { env, mailer } = productionReadiness(process.env);
+      const { env, mailer } = prepareRuntime(process.env);
       const store = createMysqlStore(env);
       try {
         const content = buildPublicContent(publicData);

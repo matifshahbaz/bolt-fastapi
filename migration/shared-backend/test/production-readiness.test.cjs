@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { productionReadiness } = require('../production-readiness.cjs');
+const { productionReadiness, prepareRuntime } = require('../production-readiness.cjs');
 
 const ready = {
   SHAMA_ENABLE_PRODUCTION_API: 'true', DB_NAME: 'separate_production_database',
@@ -19,4 +19,12 @@ test('production configuration fails closed until the separate database and serv
   assert.throws(() => productionReadiness(ready, () => null));
   assert.throws(() => productionReadiness({ ...ready, SHAMA_CLOUDFLARE_STREAM_CUSTOMER_SUBDOMAIN: '' }, mailer));
   assert.throws(() => productionReadiness({ ...ready, SHAMA_CLOUDFLARE_STREAM_REQUIRE_SIGNED_URLS: 'true' }, mailer));
+});
+
+test('a candidate without the production flag always blocks writes', () => {
+  const preview = prepareRuntime({ SHAMA_READONLY_STAGE: 'false' }, () => { throw new Error('Mailer should not be used'); });
+  assert.equal(preview.preview, true);
+  assert.equal(preview.env.SHAMA_READONLY_STAGE, 'true');
+  assert.equal(preview.mailer, null);
+  assert.equal(prepareRuntime(ready, mailer).preview, false);
 });
