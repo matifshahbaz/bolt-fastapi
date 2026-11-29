@@ -27,4 +27,7 @@ test('a candidate without the production flag always blocks writes', () => {
   assert.equal(preview.env.SHAMA_READONLY_STAGE, 'true');
   assert.equal(preview.mailer, null);
   assert.equal(prepareRuntime(ready, mailer).preview, false);
+  const forced = prepareRuntime(ready, () => { throw new Error('Mailer must not run on preview hosts'); }, true);
+  assert.equal(forced.preview, true);
+  assert.equal(forced.env.SHAMA_READONLY_STAGE, 'true');
 });

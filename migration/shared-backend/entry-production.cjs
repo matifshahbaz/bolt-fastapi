@@ -6,13 +6,17 @@ const { signingKey } = require('./security.cjs');
 const { createHandler } = require('./handler.cjs');
 const { buildPublicContent } = require('./public-content.cjs');
 const { prepareRuntime } = require('./production-readiness.cjs');
+const { isLiveHost } = require('./production-host.cjs');
 const { catalogs } = require('./catalogs.cjs');
 
-const handlerKey = Symbol.for('shama.shared-production-handler');
+const productionKey = Symbol.for('shama.shared-production-handler');
+const previewKey = Symbol.for('shama.shared-candidate-preview-handler');
 async function handle(request, path, publicData) {
   try {
+    const forcePreview = !isLiveHost(request.headers.get('host'));
+    const handlerKey = forcePreview ? previewKey : productionKey;
     if (!globalThis[handlerKey]) {
-      const { env, mailer } = prepareRuntime(process.env);
+      const { env, mailer } = prepareRuntime(process.env, undefined, forcePreview);
       const store = createMysqlStore(env);
       try {
         const content = buildPublicContent(publicData);

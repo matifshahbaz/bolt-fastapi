@@ -23,10 +23,10 @@ function productionReadiness(env, makeMailer = createMailer) {
   return { env, mailer };
 }
 
-function prepareRuntime(env, makeMailer = createMailer) {
+function prepareRuntime(env, makeMailer = createMailer, forcePreview = false) {
   // A newly provisioned candidate is always read-only, even if another
   // environment variable attempts to disable the read-only safeguard.
-  if (env.SHAMA_ENABLE_PRODUCTION_API !== 'true') {
+  if (forcePreview || env.SHAMA_ENABLE_PRODUCTION_API !== 'true') {
     return { env: { ...env, SHAMA_READONLY_STAGE: 'true' }, mailer: null, preview: true };
   }
   return { ...productionReadiness(env, makeMailer), preview: false };
