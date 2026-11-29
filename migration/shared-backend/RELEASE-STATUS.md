@@ -3,7 +3,9 @@
 The candidate is deployed to a temporary Hostinger domain in read-only,
 no-index mode. The live shama.pk domain remains on the VPS.
 
-- A separate, empty MySQL database has been initialized for the candidate.
+- A separate MySQL database has been initialized. Synthetic account, reset,
+  contact, manual-payment and course-progress checks passed against it; their
+  test records were removed. No real payment or email was sent.
 - The three public finder datasets match the VPS export fingerprints exactly.
 - The additional 251 university programs in the workbook-derived test data
   are preserved separately and are not included in the current live snapshot.
