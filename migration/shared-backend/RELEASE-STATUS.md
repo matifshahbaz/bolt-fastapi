@@ -1,19 +1,20 @@
-# Production release candidate — not deployed
+# Production release candidate — not yet live
 
-This branch contains the shared-hosting backend and the verified public finder
-data. It is not ready to serve production traffic until the following are done:
+The candidate is deployed to a temporary Hostinger domain in read-only,
+no-index mode. The live shama.pk domain remains on the VPS.
 
-- Create and initialize a separate MySQL database, and provision an administrator
-  privately. Never put passwords or other private settings in this repository.
-- Configure and test transactional email, video playback, payment instructions,
-  public and admin account flows, and contact-message storage.
-- Review DNS, SSL, email and the existing `api.shama.pk` endpoint. Existing
-  clients may still request that hostname, so it must be handled before the VPS
-  is freed. Do not alter unrelated DNS records.
-- Verify public browser and API flows, preserve a durable backup and plan rollback.
+- A separate, empty MySQL database has been initialized for the candidate.
+- The three public finder datasets match the VPS export fingerprints exactly.
+- The additional 251 university programs in the workbook-derived test data
+  are preserved separately and are not included in the current live snapshot.
+- The contact-message file was not found at the expected VPS path; accounts
+  and payments were described as test data by the site owner.
 
-The API entry point remains disabled unless the production environment explicitly
-enables it and supplies the required database, admin, email and video settings.
-The previous VPS data export fingerprints are checked in every build. The extra
-251 university programs from the test workbook are intentionally not published
-by this candidate; they remain available for separate review.
+Before changing the live domain, privately provision an administrator, configure
+and test email, video playback, payment instructions, contact storage and account
+flows; handle existing `api.shama.pk` clients; verify HTTPS and DNS including
+unrelated email and verification records; preserve a durable rollback.
+
+Until the explicit production flag is enabled with the required services,
+the API forces read-only mode and the site sends no-index headers. Do not
+commit credentials or user records to this repository.
