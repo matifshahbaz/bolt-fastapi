@@ -36,7 +36,7 @@ async function main() {
       { id: 'second', lessons: [{ title: 'Second' }] },
       { id: 'paid', lessons: [{ title: 'Paid' }] },
     ],
-  } } };
+  }, 'large-test-course': { id: 'large-test-course', title: 'Large proof test', price: 'Rs. 500', modules: [] } } };
   const lms = createLmsService({ store, content });
   const payments = createPaymentService({ store, lms });
   const admin = createAdminService({ store, lms });
@@ -86,6 +86,15 @@ async function main() {
       payment_method: 'jazzcash', proof_filename: 'test.png', proof_data_url: 'data:image/png;base64,' + png,
     }), { status: 409 });
     assert.equal((await payments.proof(submission.id)).data.toString('base64'), png);
+    // Exercise the documented 4 MiB upload limit against the real MySQL server.
+    // This generated test payload contains no user data and is removed below.
+    const largeProof = Buffer.alloc(4 * 1024 * 1024);
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(largeProof);
+    const large = await payments.submit(account.user, 'large-test-course', {
+      payment_method: 'jazzcash', proof_filename: 'test-large.png',
+      proof_data_url: 'data:image/png;base64,' + largeProof.toString('base64'),
+    });
+    assert.equal((await payments.proof(large.id)).data.length, largeProof.length);
     assert.equal((await payments.review(current, submission.id, {}, 'approved')).status, 'approved');
     await assert.rejects(() => payments.review(current, submission.id, {}, 'approved'), { status: 409 });
     assert.equal((await lms.recordProgress(account.user, 'test-course', 'paid', 0, true)).completed_lessons, 1);
