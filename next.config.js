@@ -8,7 +8,9 @@ const nextConfig = {
   env: { NEXT_PUBLIC_API_BASE_URL: production ? 'https://shama.pk' : 'https://' + previewHost },
   async headers() {
     return production
-      ? [{ source: '/:path*', has: [{ type: 'host', value: previewHost }], headers: [noIndex] }]
+      ? [previewHost, 'migration-api.shama.pk', 'api.shama.pk'].map(host => ({
+          source: '/:path*', has: [{ type: 'host', value: host.replace(/\./g, '\\.') }], headers: [noIndex],
+        }))
       : [{ source: '/:path*', headers: [noIndex] }];
   },
 };
