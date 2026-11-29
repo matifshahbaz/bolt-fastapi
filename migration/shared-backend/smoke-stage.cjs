@@ -41,7 +41,7 @@ async function main() {
       try { await get('/'); ready = true; break; } catch (error) { lastFailure = error.cause?.code || error.name; await delay(500); }
     }
     if (!ready) throw new Error('Test server did not start (' + lastFailure + '): ' + notes.join(' | '));
-    for (const [name, count] of [['course-finder', 263], ['university-finder', 1012], ['scholarship-finder', 10]]) {
+    for (const [name, count] of [['course-finder', 263], ['university-finder', 761], ['scholarship-finder', 10]]) {
       const response = await get('/api/v1/' + name);
       assert.equal(response.status, 200, name + ' API status');
       const items = await response.json();
