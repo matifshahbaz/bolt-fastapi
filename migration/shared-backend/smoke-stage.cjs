@@ -17,13 +17,13 @@ async function unusedPort() {
 async function main() {
   if (process.env.DB_NAME !== 'u688088803_shamatest') throw new Error('Not the isolated staging database');
   const port = await unusedPort();
-  const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)], {
-    env: process.env, stdio: ['ignore', 'pipe', 'pipe'],
+  const child = spawn(process.execPath, ['.next/standalone/server.js'], {
+    env: { ...process.env, HOSTNAME: '127.0.0.1', PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   const notes = [];
   const record = chunk => {
     for (const line of chunk.toString('utf8').split('\n')) {
-      if (/next\.js|ready|starting|standalone|eaddr|eacces|error/i.test(line)) notes.push(line.slice(0, 300));
+      if (/next\.js|ready|starting|standalone|local:|network:|eaddr|eacces|error/i.test(line)) notes.push(line.slice(0, 300));
     }
     if (notes.length > 10) notes.splice(0, notes.length - 10);
   };
