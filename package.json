@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node -e 'const e=process.env; if(e.SHAMA_ENABLE_PRODUCTION_API===\"true\"||e.DB_NAME!==\"u688088803_shamaprod\"||e.SHAMA_SMTP_HOST!==\"smtp.hostinger.com\"||e.SHAMA_SMTP_PORT!==\"465\"||e.SHAMA_SMTP_USERNAME!==\"contact@shama.pk\"||!e.SHAMA_SMTP_PASSWORD){console.log(\"SMTP_CHECK: settings unavailable\");process.exit(0)} const t=require(\"nodemailer\").createTransport({host:\"smtp.hostinger.com\",port:465,secure:true,auth:{user:e.SHAMA_SMTP_USERNAME,pass:e.SHAMA_SMTP_PASSWORD},connectionTimeout:12000,greetingTimeout:12000,socketTimeout:12000}); t.verify().then(()=>{console.log(\"SMTP_CHECK: authenticated\");t.close()}).catch(x=>{const c=[\"EAUTH\",\"ECONNECTION\",\"ETIMEDOUT\",\"ESOCKET\",\"EDNS\",\"ETLS\"].includes(x.code)?x.code:\"OTHER\";console.log(\"SMTP_CHECK: failed \"+c);t.close()})' && npm ci --dry-run --ignore-scripts && node migration/shared-backend/verify-live-catalogs.cjs && node --test migration/shared-backend/test/*.test.cjs && npm run typecheck && next build --webpack",
+    "build": "npm ci --dry-run --ignore-scripts && node migration/shared-backend/verify-live-catalogs.cjs && node --test migration/shared-backend/test/*.test.cjs && npm run typecheck && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
