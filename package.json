@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm ci --dry-run --ignore-scripts && node migration/shared-backend/bootstrap-candidate-db.cjs && node migration/shared-backend/verify-live-catalogs.cjs && node --test migration/shared-backend/test/*.test.cjs && npm run typecheck && next build --webpack",
+    "build": "node --version && npm update brace-expansion source-map-js browserslist ws lodash picomatch minimatch glob && node migration/shared-backend/emit-lock-diff.cjs && npm ci --dry-run --ignore-scripts && node migration/shared-backend/verify-live-catalogs.cjs && node --test migration/shared-backend/test/*.test.cjs && npm run typecheck && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
@@ -57,7 +57,7 @@
     "lucide-react": "^0.446.0",
     "next": "16.4.6",
     "next-themes": "^0.3.0",
-    "postcss": "8.4.30",
+    "postcss": "8.5.34",
     "react": "18.2.0",
     "react-day-picker": "^8.10.1",
     "react-dom": "18.2.0",
@@ -71,7 +71,7 @@
     "tailwindcss-animate": "^1.0.7",
     "typescript": "5.2.2",
     "vaul": "^0.9.9",
-    "zod": "^3.23.8",
+    "zod": "4.6.7",
     "mysql2": "3.24.6",
     "nodemailer": "10.6.1"
   }
