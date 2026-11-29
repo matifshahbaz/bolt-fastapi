@@ -1,29 +1,19 @@
-import { NextResponse } from 'next/server';
-import { gunzipSync } from 'node:zlib';
-import courses from './data/courses.cjs';
-import universities from './data/universities.cjs';
-import scholarships from './data/scholarships.cjs';
+import entry from '../../../../migration/shared-backend/entry-stage.cjs';
+import { courses, categories, articles, publishedArticles } from '@/lib/data';
 
-// Read-only migration prototype. It intentionally does not implement accounts,
-// checkout, contact messages, lesson progress, or the rest of Shama's API.
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+const publicData = { courses, categories, articles, publishedArticles };
 
-const finderData = new Map([
-  ['course-finder', courses],
-  ['university-finder', universities],
-  ['scholarship-finder', scholarships],
-]);
-const decodedData = new Map();
-
-export async function GET(_request, { params }) {
-  const encoded = finderData.get(params.finder);
-  if (!encoded) {
-    return NextResponse.json({ detail: 'Not found' }, { status: 404 });
-  }
-  if (!decodedData.has(params.finder)) {
-    const json = gunzipSync(Buffer.from(encoded, 'base64')).toString('utf8');
-    decodedData.set(params.finder, JSON.parse(json));
-  }
-  const records = decodedData.get(params.finder);
-  return NextResponse.json(records, { headers: { 'Cache-Control': 'no-store' } });
+export async function GET(request, { params }) {
+  return entry.handle(request, [params.finder], publicData);
+}
+export async function POST(request, { params }) {
+  return entry.handle(request, [params.finder], publicData);
+}
+export async function PATCH(request, { params }) {
+  return entry.handle(request, [params.finder], publicData);
+}
+export async function DELETE(request, { params }) {
+  return entry.handle(request, [params.finder], publicData);
 }

@@ -11,6 +11,8 @@ const { createAuthService, createContactService } = require('./auth.cjs');
 const { createLmsService } = require('./lms.cjs');
 const { createPaymentService } = require('./payments.cjs');
 const { createAdminService } = require('./admin.cjs');
+const { createAuthLimiter } = require('./limits.cjs');
+const { createHandler } = require('./handler.cjs');
 
 async function main() {
   if (process.env.DB_NAME !== 'u688088803_shamatest') {
@@ -20,8 +22,10 @@ async function main() {
   const marker = crypto.randomUUID();
   const testEmail = 'shama-test-' + marker + '@example.invalid';
   const delivered = [];
+  const key = signingKey(process.env);
+  const limiter = createAuthLimiter({ store, key });
   const auth = createAuthService({
-    store, key: signingKey(process.env), adminEmails: [testEmail],
+    store, key, limiter, adminEmails: [testEmail],
     mailer: { async reset(user, token) { delivered.push({ user, token }); } },
   });
   const contact = createContactService({ store });
@@ -52,8 +56,9 @@ async function main() {
     await auth.requestReset({ email: testEmail });
     assert.equal(delivered.length, 1);
     await auth.confirmReset({ token: delivered[0].token, new_password: 'new-test-password-123' });
+    await assert.rejects(() => auth.currentUser('Bearer ' + account.access_token), { status: 401 });
     await assert.rejects(() => auth.confirmReset({ token: delivered[0].token, new_password: 'new-test-password-123' }), { status: 400 });
-    await auth.login({ email: testEmail, password: 'new-test-password-123' });
+    const currentLogin = await auth.login({ email: testEmail, password: 'new-test-password-123' });
     const saved = await contact.submit({
       name: '\u0646\u0645\u0648\u0646\u06c1', email: testEmail,
       message: '\u06cc\u06c1 \u0627\u06cc\u06a9 \u0622\u0632\u0645\u0627\u0626\u0634\u06cc \u067e\u06cc\u063a\u0627\u0645 \u06c1\u06d2',
@@ -84,11 +89,34 @@ async function main() {
     await assert.rejects(() => lms.recordProgress(account.user, 'test-course', 'paid', 0, true), { status: 403 });
     assert.equal((await admin.grant({ email: testEmail, course_id: 'test-course' })).status, 'active');
     await admin.remove(account.user.id, 'test-course');
-    console.log('PASS: Isolated MySQL account, reset, Urdu contact, payment, enrollment and progress tests.');
+    const handler = createHandler({
+      store, key, content, catalogs: { 'course-finder': [{ id: 1 }] },
+      env: { SHAMA_ADMIN_EMAILS_RAW: testEmail },
+    });
+    const profile = await handler(new Request('https://stage.example.invalid/api/v1/auth/me', {
+      headers: { Authorization: 'Bearer ' + currentLogin.access_token },
+    }), ['auth', 'me']);
+    assert.equal(profile.status, 200);
+    assert.equal((await profile.json()).email, testEmail);
+    const unauthenticated = await handler(new Request('https://stage.example.invalid/api/v1/lms/admin/students?course_id=test-course'),
+      ['lms', 'admin', 'students']);
+    assert.equal(unauthenticated.status, 401);
+    const finder = await handler(new Request('https://stage.example.invalid/api/v1/course-finder'), ['course-finder']);
+    assert.equal((await finder.json()).length, 1);
+    const stage = createHandler({
+      store, key, content, catalogs: { 'course-finder': [] },
+      env: { SHAMA_READONLY_STAGE: 'true' },
+    });
+    const denied = await stage(new Request('https://stage.example.invalid/api/v1/contact', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+    }), ['contact']);
+    assert.equal(denied.status, 503);
+    console.log('PASS: Isolated MySQL account, reset, Urdu contact, payment, enrollment, progress and API authorization tests.');
   } finally {
     // The email and submission ID are generated in this invocation.
     try { if (contactId) await store.run('DELETE FROM shama_contact_messages WHERE submission_id = ?', [contactId]); } catch (_error) {}
     try { await store.run('DELETE FROM shama_users WHERE email = ?', [testEmail]); } catch (_error) {}
+    try { await limiter.clear('login', testEmail); await limiter.clear('reset', testEmail); } catch (_error) {}
     await store.close();
   }
 }

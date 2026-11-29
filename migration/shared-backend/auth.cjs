@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 const {
-  ApiError, hashPassword, verifyPassword, issueAccessToken, parseAccessToken,
+  ApiError, hashPassword, verifyPassword, issueAccessToken, parseAccessToken, passwordFingerprint,
   randomResetToken, hashResetToken, dbTime, apiTime,
 } = require('./security.cjs');
 const v = require('./validation.cjs');
@@ -11,7 +11,7 @@ const RESET_MESSAGE = 'If the email exists, a reset instruction has been prepare
 const SELECT_USER = 'SELECT id, full_name, email, password_hash, mobile_number, age, location, created_at FROM shama_users';
 const duplicate = error => error && (error.code === 'ER_DUP_ENTRY' || /UNIQUE constraint failed/i.test(error.message || ''));
 
-function createAuthService({ store, key, adminEmails = [], mailer = null, now = () => new Date() }) {
+function createAuthService({ store, key, adminEmails = [], mailer = null, limiter = null, now = () => new Date() }) {
   if (!store || !key || key.length < 32) throw new Error('Auth service is not configured');
   const admins = new Set(adminEmails.map(value => value.trim().toLowerCase()).filter(Boolean));
   const profile = row => ({
@@ -26,7 +26,7 @@ function createAuthService({ store, key, adminEmails = [], mailer = null, now = 
   });
   const findByEmail = async email => (await store.query(SELECT_USER + ' WHERE email = ? LIMIT 1', [email]))[0] || null;
   const findById = async id => (await store.query(SELECT_USER + ' WHERE id = ? LIMIT 1', [id]))[0] || null;
-  const tokenFor = id => issueAccessToken(Number(id), key, now().getTime());
+  const tokenFor = row => issueAccessToken(Number(row.id), key, now().getTime(), passwordFingerprint(row.password_hash));
   const notify = async (name, ...args) => {
     if (mailer && typeof mailer[name] === 'function') {
       try { await mailer[name](...args); } catch (_error) {
@@ -58,28 +58,38 @@ function createAuthService({ store, key, adminEmails = [], mailer = null, now = 
     }
     const user = await findById(result.insertId);
     await notify('registration', profile(user));
-    return { access_token: tokenFor(user.id), token_type: 'bearer', user: profile(user) };
+    return { access_token: tokenFor(user), token_type: 'bearer', user: profile(user) };
   }
 
   async function login(body) {
     v.object(body);
     const email = v.email(body.email);
     const password = v.password(body.password);
-    const user = await findByEmail(email);
+    if (limiter) await limiter.check('login', email, 10, 15 * 60 * 1000);
+    let user = await findByEmail(email);
     // A dummy derivation narrows the response-time difference for unknown users.
-    const dummy = '00000000000000000000000000000000$' + '0'.repeat(64);
+    const dummy = 'pbkdf2_sha256$600000$00000000000000000000000000000000$' + '0'.repeat(64);
     const matches = await verifyPassword(password, user ? user.password_hash : dummy);
     if (!user || !matches) throw new ApiError(401, 'Invalid email or password');
-    return { access_token: tokenFor(user.id), token_type: 'bearer', user: profile(user) };
+    if (/^[a-f0-9]{32}\$[a-f0-9]{64}$/i.test(user.password_hash)) {
+      const upgraded = await hashPassword(password);
+      const changed = await store.run('UPDATE shama_users SET password_hash = ? WHERE id = ? AND password_hash = ?', [upgraded, user.id, user.password_hash]);
+      user = await findById(user.id);
+      if (!user || (!changed.changes && !await verifyPassword(password, user.password_hash))) {
+        throw new ApiError(401, 'Invalid email or password');
+      }
+    }
+    if (limiter) await limiter.clear('login', email);
+    return { access_token: tokenFor(user), token_type: 'bearer', user: profile(user) };
   }
 
   async function currentUser(authorization, requireAdmin = false) {
     if (typeof authorization !== 'string' || !authorization.startsWith('Bearer ')) {
       throw new ApiError(401, 'Authentication required');
     }
-    const userId = parseAccessToken(authorization.slice(7).trim(), key, now().getTime());
-    const row = await findById(userId);
-    if (!row) throw new ApiError(401, 'User not found');
+    const session = parseAccessToken(authorization.slice(7).trim(), key, now().getTime());
+    const row = await findById(session.userId);
+    if (!row || passwordFingerprint(row.password_hash) !== session.fingerprint) throw new ApiError(401, 'Invalid or expired token');
     const user = profile(row);
     if (requireAdmin && !admins.size) throw new ApiError(503, 'Admin emails are not configured');
     if (requireAdmin && !user.is_admin) throw new ApiError(403, 'Admin access required');
@@ -89,6 +99,7 @@ function createAuthService({ store, key, adminEmails = [], mailer = null, now = 
   async function requestReset(body) {
     v.object(body);
     const email = v.email(body.email);
+    if (limiter) await limiter.check('reset', email, 5, 60 * 60 * 1000);
     const row = await findByEmail(email);
     if (row && mailer && typeof mailer.reset === 'function') {
       const token = randomResetToken();

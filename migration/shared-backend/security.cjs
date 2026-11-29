@@ -31,22 +31,32 @@ function signingKey(env) {
 }
 
 async function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
-  const hash = await pbkdf2(password, salt, 100000, 32, 'sha256');
-  return salt + '$' + hash.toString('hex');
+  const hash = await pbkdf2(password, salt, 600000, 32, 'sha256');
+  return 'pbkdf2_sha256$600000$' + salt + '$' + hash.toString('hex');
 }
 
 async function verifyPassword(password, encoded) {
-  if (typeof encoded !== 'string' || !/^[a-f0-9]{32}\$[a-f0-9]{64}$/i.test(encoded)) {
-    return false;
-  }
-  const [salt, expected] = encoded.split('$');
-  const actual = Buffer.from((await hashPassword(password, salt)).split('$')[1], 'hex');
+  if (typeof encoded !== 'string') return false;
+  let salt, expected, iterations;
+  if (/^[a-f0-9]{32}\$[a-f0-9]{64}$/i.test(encoded)) {
+    [salt, expected] = encoded.split('$');
+    iterations = 100000; // Existing Python accounts.
+  } else if (/^pbkdf2_sha256\$600000\$[a-f0-9]{32}\$[a-f0-9]{64}$/i.test(encoded)) {
+    [, , salt, expected] = encoded.split('$');
+    iterations = 600000;
+  } else return false;
+  const actual = await pbkdf2(password, salt, iterations, 32, 'sha256');
   return crypto.timingSafeEqual(actual, Buffer.from(expected, 'hex'));
 }
 
-function issueAccessToken(userId, key, now = Date.now()) {
+function passwordFingerprint(passwordHash) {
+  return crypto.createHash('sha256').update(passwordHash).digest('hex').slice(0, 32);
+}
+
+function issueAccessToken(userId, key, now = Date.now(), fingerprint) {
+  if (typeof fingerprint !== 'string' || !/^[a-f0-9]{32}$/.test(fingerprint)) throw new Error('Token fingerprint is missing');
   const payload = Buffer.from(JSON.stringify({
-    user_id: Number(userId), exp: Math.floor(now / 1000) + 72 * 60 * 60,
+    user_id: Number(userId), exp: Math.floor(now / 1000) + 72 * 60 * 60, pv: fingerprint,
   })).toString('base64url');
   const signature = crypto.createHmac('sha256', key).update(payload).digest('base64url');
   return payload + '.' + signature;
@@ -63,8 +73,9 @@ function parseAccessToken(token, key, now = Date.now()) {
     const payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
     if (payload.purpose !== undefined || !Number.isSafeInteger(payload.user_id) ||
         payload.user_id < 1 || !Number.isSafeInteger(payload.exp) ||
-        payload.exp <= Math.floor(now / 1000)) throw new Error();
-    return payload.user_id;
+        payload.exp <= Math.floor(now / 1000) || typeof payload.pv !== 'string' ||
+        !/^[a-f0-9]{32}$/.test(payload.pv)) throw new Error();
+    return { userId: payload.user_id, fingerprint: payload.pv };
   } catch (_error) {
     throw new ApiError(401, 'Invalid or expired token');
   }
@@ -84,5 +95,5 @@ function apiTime(value) {
 
 module.exports = {
   ApiError, signingKey, hashPassword, verifyPassword, issueAccessToken,
-  parseAccessToken, randomResetToken, hashResetToken, dbTime, apiTime,
+  parseAccessToken, passwordFingerprint, randomResetToken, hashResetToken, dbTime, apiTime,
 };

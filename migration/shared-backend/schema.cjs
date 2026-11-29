@@ -26,6 +26,11 @@ const mysqlSchema = [
     CONSTRAINT fk_shama_reset_user FOREIGN KEY (user_id)
       REFERENCES shama_users(id) ON DELETE CASCADE
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS shama_auth_limits (
+    key_hash CHAR(64) NOT NULL PRIMARY KEY,
+    hits INT NOT NULL,
+    window_start DATETIME(3) NOT NULL
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
   `CREATE TABLE IF NOT EXISTS shama_contact_messages (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     submission_id CHAR(36) NOT NULL,
@@ -95,6 +100,8 @@ const sqliteSchema = [
     token_hash TEXT NOT NULL UNIQUE, expires_at TEXT NOT NULL, used_at TEXT,
     created_at TEXT NOT NULL,
     FOREIGN KEY(user_id) REFERENCES shama_users(id) ON DELETE CASCADE)`,
+  `CREATE TABLE shama_auth_limits (
+    key_hash TEXT NOT NULL PRIMARY KEY, hits INTEGER NOT NULL, window_start TEXT NOT NULL)`,
   `CREATE TABLE shama_contact_messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL, email TEXT NOT NULL, message TEXT NOT NULL,

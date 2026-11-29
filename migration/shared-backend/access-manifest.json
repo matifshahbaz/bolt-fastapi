@@ -1,0 +1,576 @@
+{
+  "career-guidance-for-pakistani-youth": [
+    {
+      "id": "m1",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "m1-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m1-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m1-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m1-t2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m1-v3",
+          "hidden": true,
+          "coming_soon": false
+        },
+        {
+          "id": "m1-t3",
+          "hidden": true,
+          "coming_soon": false
+        },
+        {
+          "id": "m1-v4",
+          "hidden": true,
+          "coming_soon": false
+        },
+        {
+          "id": "m1-t4",
+          "hidden": true,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "m2-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m2-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m2-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m2-t2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m2-v3",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m2-t3",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "m3-v1-1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m3-v1-2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m3-v1-3",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m3-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m3-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m3-t2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m3-v3",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m3-t3",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "m4-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m4-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m4-t2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m4-t3",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "m5-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m5-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m5-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m5-t2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m5-v3-1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m5-v3-2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m5-t3",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "hidden": true,
+      "lessons": [
+        {
+          "id": "m6-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m6-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m6-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m6-t2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m6-v3",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "m6-t3",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    }
+  ],
+  "web-development-learn-and-earn": [
+    {
+      "id": "web-m1",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "web-m1-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m1-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m1-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m1-t2",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "web-m2",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "web-m2-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m2-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m2-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m2-t2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m2-v3",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m2-t3",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "web-m3",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "web-m3-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m3-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m3-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m3-t2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m3-t3",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "web-js",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "web-js-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-js-v2",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "web-m4",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "web-m4-t1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "web-m4-t2",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "web-m5",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "web-m5-t1",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m5-t2",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m5-t3",
+          "hidden": false,
+          "coming_soon": true
+        }
+      ]
+    },
+    {
+      "id": "web-m6",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "web-m6-t1",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m6-t2",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m6-t3",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m6-t4",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m6-t5",
+          "hidden": false,
+          "coming_soon": true
+        }
+      ]
+    },
+    {
+      "id": "web-m7",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "web-m7-t1",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m7-t2",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m7-t3",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m7-t4",
+          "hidden": false,
+          "coming_soon": true
+        },
+        {
+          "id": "web-m7-t5",
+          "hidden": false,
+          "coming_soon": true
+        }
+      ]
+    }
+  ],
+  "excel-dashboard-course": [
+    {
+      "id": "excel-m1",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "excel-m1-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m1-v2",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "excel-m2",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "excel-m2-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m2-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m2-v3",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m2-v4",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m2-v5",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m2-v6",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m2-v7",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m2-v8",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "excel-m3",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "excel-m3-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m3-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m3-v3",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m3-v4",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m3-v5",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m3-v6",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m3-v7",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    },
+    {
+      "id": "excel-m4",
+      "hidden": false,
+      "lessons": [
+        {
+          "id": "excel-m4-v1",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m4-v2",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m4-v3",
+          "hidden": false,
+          "coming_soon": false
+        },
+        {
+          "id": "excel-m4-v4",
+          "hidden": false,
+          "coming_soon": false
+        }
+      ]
+    }
+  ]
+}
