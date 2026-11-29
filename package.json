@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node migration/shared-backend/emit-lock-diff.cjs && npm ci --dry-run --ignore-scripts && node migration/shared-backend/mysql-integration.cjs && npm run typecheck && next build",
+    "build": "node migration/shared-backend/emit-lock-diff.cjs && npm ci --dry-run --ignore-scripts && node migration/shared-backend/mysql-integration.cjs && npm run typecheck && next build && node migration/shared-backend/smoke-stage.cjs",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
