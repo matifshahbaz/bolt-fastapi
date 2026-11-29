@@ -18,19 +18,29 @@ async function main() {
   if (process.env.DB_NAME !== 'u688088803_shamatest') throw new Error('Not the isolated staging database');
   const port = await unusedPort();
   const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)], {
-    env: process.env, stdio: 'ignore',
+    env: process.env, stdio: ['ignore', 'pipe', 'pipe'],
   });
+  const notes = [];
+  const record = chunk => {
+    for (const line of chunk.toString('utf8').split('\n')) {
+      if (/next\.js|ready|starting|standalone|eaddr|eacces|error/i.test(line)) notes.push(line.slice(0, 300));
+    }
+    if (notes.length > 10) notes.splice(0, notes.length - 10);
+  };
+  child.stdout.on('data', record);
+  child.stderr.on('data', record);
   const base = 'http://127.0.0.1:' + port;
   async function get(path, options = {}) {
     return fetch(base + path, { ...options, signal: AbortSignal.timeout(10000), redirect: 'manual' });
   }
   try {
     let ready = false;
+    let lastFailure = 'unknown';
     for (let attempt = 0; attempt < 40; attempt++) {
       if (child.exitCode !== null) throw new Error('Test server exited before starting');
-      try { await get('/'); ready = true; break; } catch (_error) { await delay(500); }
+      try { await get('/'); ready = true; break; } catch (error) { lastFailure = error.cause?.code || error.name; await delay(500); }
     }
-    if (!ready) throw new Error('Test server did not start');
+    if (!ready) throw new Error('Test server did not start (' + lastFailure + '): ' + notes.join(' | '));
     for (const [name, count] of [['course-finder', 263], ['university-finder', 1012], ['scholarship-finder', 10]]) {
       const response = await get('/api/v1/' + name);
       assert.equal(response.status, 200, name + ' API status');
