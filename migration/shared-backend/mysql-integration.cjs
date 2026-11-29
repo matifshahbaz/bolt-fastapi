@@ -4,37 +4,15 @@
 // It refuses every other database and deletes only records it created.
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const fs = require('node:fs');
 const { mysqlSchema } = require('./schema.cjs');
 const { createMysqlStore } = require('./mysql.cjs');
 const { signingKey } = require('./security.cjs');
 const { createAuthService, createContactService } = require('./auth.cjs');
-
-function emitLockChanges() {
-  const original = JSON.parse(fs.readFileSync('migration/shared-backend/original-lock.json', 'utf8'));
-  const updated = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
-  const entries = {};
-  for (const [name, value] of Object.entries(updated.packages || {})) {
-    if (JSON.stringify(value) !== JSON.stringify((original.packages || {})[name])) entries[name] = value;
-  }
-  const removed = Object.keys(original.packages || {}).filter(name => !(name in (updated.packages || {})));
-  const payload = JSON.stringify({ lockfileVersion: updated.lockfileVersion, entries, removed });
-  for (const value of Object.values(entries)) {
-    if (typeof value.resolved === 'string' && value.resolved.startsWith('http')) {
-      const url = new URL(value.resolved);
-      if (url.username || url.password) throw new Error('Unexpected authenticated URL in lockfile');
-    }
-  }
-  const encoded = Buffer.from(payload).toString('base64');
-  console.log('SHAMA_LOCK_DIFF_BEGIN ' + encoded.length);
-  for (let i = 0; i < encoded.length; i += 2000) {
-    console.log('SHAMA_LOCK_DIFF_PART ' + encoded.slice(i, i + 2000));
-  }
-  console.log('SHAMA_LOCK_DIFF_END');
-}
+const { createLmsService } = require('./lms.cjs');
+const { createPaymentService } = require('./payments.cjs');
+const { createAdminService } = require('./admin.cjs');
 
 async function main() {
-  emitLockChanges();
   if (process.env.DB_NAME !== 'u688088803_shamatest') {
     throw new Error('Refusing to run integration test against a non-staging database');
   }
@@ -47,6 +25,17 @@ async function main() {
     mailer: { async reset(user, token) { delivered.push({ user, token }); } },
   });
   const contact = createContactService({ store });
+  const content = { courses: { 'test-course': {
+    id: 'test-course', title: 'Test course', subtitle: 'Test', price: 'Rs. 500',
+    modules: [
+      { id: 'first', lessons: [{ title: 'First' }] },
+      { id: 'second', lessons: [{ title: 'Second' }] },
+      { id: 'paid', lessons: [{ title: 'Paid' }] },
+    ],
+  } } };
+  const lms = createLmsService({ store, content });
+  const payments = createPaymentService({ store, lms });
+  const admin = createAdminService({ store, lms });
   let contactId = null;
   try {
     for (const sql of mysqlSchema) await store.run(sql);
@@ -73,7 +62,29 @@ async function main() {
     const rows = await store.query('SELECT name,message FROM shama_contact_messages WHERE submission_id = ?', [contactId]);
     assert.equal(rows.length, 1);
     assert.equal(rows[0].name, '\u0646\u0645\u0648\u0646\u06c1');
-    console.log('PASS: Isolated MySQL account, admin, reset and Urdu contact tests.');
+    assert.equal((await lms.progress(account.user, 'test-course')).is_enrolled, false);
+    await assert.rejects(() => lms.recordProgress(account.user, 'test-course', 'paid', 0, true), { status: 403 });
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+cInUAAAAASUVORK5CYII=';
+    const submission = await payments.submit(account.user, 'test-course', {
+      payment_method: 'jazzcash', proof_filename: 'test.png', proof_data_url: 'data:image/png;base64,' + png,
+    });
+    assert.equal(submission.status, 'pending');
+    assert.equal(submission.amount, 'Rs. 500');
+    await assert.rejects(() => payments.submit(account.user, 'test-course', {
+      payment_method: 'jazzcash', proof_filename: 'test.png', proof_data_url: 'data:image/png;base64,' + png,
+    }), { status: 409 });
+    assert.equal((await payments.proof(submission.id)).data.toString('base64'), png);
+    assert.equal((await payments.review(account.user, submission.id, {}, 'approved')).status, 'approved');
+    await assert.rejects(() => payments.review(account.user, submission.id, {}, 'approved'), { status: 409 });
+    assert.equal((await lms.recordProgress(account.user, 'test-course', 'paid', 0, true)).completed_lessons, 1);
+    const students = await admin.listStudents('test-course', testEmail);
+    assert.equal(students.length, 1);
+    assert.equal(students[0].completed_lessons, 1);
+    assert.equal((await admin.changeStatus(account.user.id, 'test-course', { status: 'inactive' })).status, 'inactive');
+    await assert.rejects(() => lms.recordProgress(account.user, 'test-course', 'paid', 0, true), { status: 403 });
+    assert.equal((await admin.grant({ email: testEmail, course_id: 'test-course' })).status, 'active');
+    await admin.remove(account.user.id, 'test-course');
+    console.log('PASS: Isolated MySQL account, reset, Urdu contact, payment, enrollment and progress tests.');
   } finally {
     // The email and submission ID are generated in this invocation.
     try { if (contactId) await store.run('DELETE FROM shama_contact_messages WHERE submission_id = ?', [contactId]); } catch (_error) {}

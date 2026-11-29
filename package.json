@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node migration/shared-backend/mysql-integration.cjs && next build",
+    "build": "npm ci --dry-run --ignore-scripts && node migration/shared-backend/mysql-integration.cjs && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
