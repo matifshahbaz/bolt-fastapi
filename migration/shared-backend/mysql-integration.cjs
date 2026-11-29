@@ -43,12 +43,19 @@ async function main() {
   let contactId = null;
   try {
     for (const sql of mysqlSchema) await store.run(sql);
-    const account = await auth.register({
+    // Existing staging databases from the earlier test need this additive column.
+    const columns = await store.query("SHOW COLUMNS FROM shama_users LIKE 'is_admin'");
+    if (!columns.length) await store.run('ALTER TABLE shama_users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT FALSE');
+    await assert.rejects(() => auth.register({ full_name: 'Test Admin', email: testEmail, password: 'test-password-123' }), { status: 403 });
+    const signup = createAuthService({ store, key });
+    const account = await signup.register({
       full_name: '\u0646\u0645\u0648\u0646\u06c1 \u0637\u0627\u0644\u0628 \u0639\u0644\u0645',
       email: testEmail, password: 'test-password-123', age: 20,
     });
     assert.equal(account.user.email, testEmail);
-    assert.equal(account.user.is_admin, true);
+    assert.equal(account.user.is_admin, false);
+    await assert.rejects(() => auth.currentUser('Bearer ' + account.access_token, true), { status: 403 });
+    await store.run('UPDATE shama_users SET is_admin = 1 WHERE id = ?', [account.user.id]);
     assert.equal('password_hash' in account.user, false);
     const current = await auth.currentUser('Bearer ' + account.access_token, true);
     assert.equal(current.id, account.user.id);
@@ -79,8 +86,8 @@ async function main() {
       payment_method: 'jazzcash', proof_filename: 'test.png', proof_data_url: 'data:image/png;base64,' + png,
     }), { status: 409 });
     assert.equal((await payments.proof(submission.id)).data.toString('base64'), png);
-    assert.equal((await payments.review(account.user, submission.id, {}, 'approved')).status, 'approved');
-    await assert.rejects(() => payments.review(account.user, submission.id, {}, 'approved'), { status: 409 });
+    assert.equal((await payments.review(current, submission.id, {}, 'approved')).status, 'approved');
+    await assert.rejects(() => payments.review(current, submission.id, {}, 'approved'), { status: 409 });
     assert.equal((await lms.recordProgress(account.user, 'test-course', 'paid', 0, true)).completed_lessons, 1);
     const students = await admin.listStudents('test-course', testEmail);
     assert.equal(students.length, 1);

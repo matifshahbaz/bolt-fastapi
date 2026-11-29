@@ -204,9 +204,9 @@ const articleSeo: Record<string, { englishTitle: string; englishDescription: str
 export async function generateMetadata({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const article = await getArticleById(params.id);
+  const article = await getArticleById((await params).id);
 
   if (!article) {
     return {
@@ -340,10 +340,10 @@ const articleComponents = {
 export default async function ArticleDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const [article, allArticles] = await Promise.all([
-    getArticleById(params.id),
+    getArticleById((await params).id),
     getArticles(),
   ]);
 

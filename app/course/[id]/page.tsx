@@ -8,7 +8,7 @@ import type { Course } from '@/lib/data';
 const siteUrl = 'https://shama.pk';
 
 type CourseDetailPageProps = {
-	params: { id: string };
+	params: Promise<{ id: string }>;
 };
 
 function getAbsoluteUrl(url: string) {
@@ -30,7 +30,7 @@ export async function generateStaticParams() {
 export const dynamicParams = false;
 
 export async function generateMetadata({ params }: CourseDetailPageProps): Promise<Metadata> {
-	const course = await getCourseBySlug(params.id);
+	const course = await getCourseBySlug((await params).id);
 
 	if (!course) {
 		return {
@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: CourseDetailPageProps): Promi
 }
 
 export default async function CourseDetailPage({ params }: CourseDetailPageProps) {
-	const course = await getCourseBySlug(params.id);
+	const course = await getCourseBySlug((await params).id);
 
 	if (!course) {
 		notFound();

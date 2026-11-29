@@ -8,7 +8,7 @@ const {
 const v = require('./validation.cjs');
 
 const RESET_MESSAGE = 'If the email exists, a reset instruction has been prepared for that account.';
-const SELECT_USER = 'SELECT id, full_name, email, password_hash, mobile_number, age, location, created_at FROM shama_users';
+const SELECT_USER = 'SELECT id, full_name, email, password_hash, mobile_number, age, location, is_admin, created_at FROM shama_users';
 const duplicate = error => error && (error.code === 'ER_DUP_ENTRY' || /UNIQUE constraint failed/i.test(error.message || ''));
 
 function createAuthService({ store, key, adminEmails = [], mailer = null, limiter = null, now = () => new Date() }) {
@@ -22,7 +22,7 @@ function createAuthService({ store, key, adminEmails = [], mailer = null, limite
     age: row.age === null || row.age === undefined ? null : Number(row.age),
     location: row.location || null,
     created_at: apiTime(row.created_at),
-    is_admin: admins.has(String(row.email).toLowerCase()),
+    is_admin: Number(row.is_admin) === 1 && admins.has(String(row.email).toLowerCase()),
   });
   const findByEmail = async email => (await store.query(SELECT_USER + ' WHERE email = ? LIMIT 1', [email]))[0] || null;
   const findById = async id => (await store.query(SELECT_USER + ' WHERE id = ? LIMIT 1', [id]))[0] || null;
@@ -41,6 +41,9 @@ function createAuthService({ store, key, adminEmails = [], mailer = null, limite
     const fullName = v.text(body.full_name, 'Full name', 2, 120);
     const email = v.email(body.email);
     const password = v.password(body.password);
+    // Administrative identities must be created privately by the operator.
+    // Knowing an allowlisted email address must never grant admin access.
+    if (admins.has(email)) throw new ApiError(403, 'This account requires administrator provisioning');
     const mobile = v.text(body.mobile_number, 'Mobile number', 7, 30, true);
     const age = v.wholeNumber(body.age, 'Age', 10, 100, true);
     const location = v.text(body.location, 'Location', 2, 120, true);

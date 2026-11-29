@@ -6,14 +6,14 @@ export const dynamic = 'force-dynamic';
 const publicData = { courses, categories, articles, publishedArticles };
 
 export async function GET(request, { params }) {
-  return entry.handle(request, [params.finder], publicData);
+  return entry.handle(request, [(await params).finder], publicData);
 }
 export async function POST(request, { params }) {
-  return entry.handle(request, [params.finder], publicData);
+  return entry.handle(request, [(await params).finder], publicData);
 }
 export async function PATCH(request, { params }) {
-  return entry.handle(request, [params.finder], publicData);
+  return entry.handle(request, [(await params).finder], publicData);
 }
 export async function DELETE(request, { params }) {
-  return entry.handle(request, [params.finder], publicData);
+  return entry.handle(request, [(await params).finder], publicData);
 }

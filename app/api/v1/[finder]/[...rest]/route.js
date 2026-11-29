@@ -7,14 +7,14 @@ const publicData = { courses, categories, articles, publishedArticles };
 const pathFor = params => [params.finder, ...params.rest];
 
 export async function GET(request, { params }) {
-  return entry.handle(request, pathFor(params), publicData);
+  return entry.handle(request, pathFor(await params), publicData);
 }
 export async function POST(request, { params }) {
-  return entry.handle(request, pathFor(params), publicData);
+  return entry.handle(request, pathFor(await params), publicData);
 }
 export async function PATCH(request, { params }) {
-  return entry.handle(request, pathFor(params), publicData);
+  return entry.handle(request, pathFor(await params), publicData);
 }
 export async function DELETE(request, { params }) {
-  return entry.handle(request, pathFor(params), publicData);
+  return entry.handle(request, pathFor(await params), publicData);
 }

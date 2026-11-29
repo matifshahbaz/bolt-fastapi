@@ -11,6 +11,7 @@ const mysqlSchema = [
     mobile_number VARCHAR(30),
     age INT,
     location VARCHAR(120),
+    is_admin BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME(3) NOT NULL,
     UNIQUE KEY uq_shama_users_email (email)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
@@ -94,7 +95,8 @@ const sqliteSchema = [
   `CREATE TABLE shama_users (
     id INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
-    mobile_number TEXT, age INTEGER, location TEXT, created_at TEXT NOT NULL)`,
+    mobile_number TEXT, age INTEGER, location TEXT, is_admin INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL)`,
   `CREATE TABLE shama_password_reset_tokens (
     id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
     token_hash TEXT NOT NULL UNIQUE, expires_at TEXT NOT NULL, used_at TEXT,
