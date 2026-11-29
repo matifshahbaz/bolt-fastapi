@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node --version && npm update brace-expansion source-map-js browserslist ws lodash picomatch minimatch glob && node migration/shared-backend/emit-lock-diff.cjs && npm ci --dry-run --ignore-scripts && node migration/shared-backend/verify-live-catalogs.cjs && node --test migration/shared-backend/test/*.test.cjs && npm run typecheck && next build --webpack",
+    "build": "npm ci --dry-run --ignore-scripts && node migration/shared-backend/verify-live-catalogs.cjs && node --test migration/shared-backend/test/*.test.cjs && npm run typecheck && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
