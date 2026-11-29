@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node migration/shared-backend/emit-lock-diff.cjs && npm ci --dry-run --ignore-scripts && node migration/shared-backend/mysql-integration.cjs && npm run typecheck && next build && node migration/shared-backend/smoke-stage.cjs",
+    "build": "npm ci --dry-run --ignore-scripts && node migration/shared-backend/mysql-integration.cjs && npm run typecheck && next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "smoke:stage": "node migration/shared-backend/smoke-stage.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
