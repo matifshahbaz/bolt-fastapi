@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm ci --dry-run --ignore-scripts && node migration/shared-backend/mysql-integration.cjs && npm run typecheck && next build --webpack",
+    "build": "node migration/shared-backend/emit-lock-diff.cjs && npm ci --dry-run --ignore-scripts && node migration/shared-backend/mysql-integration.cjs && npm run typecheck && next build --webpack",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "smoke:stage": "node migration/shared-backend/smoke-stage.cjs"
   },
