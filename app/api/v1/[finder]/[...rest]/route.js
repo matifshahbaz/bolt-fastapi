@@ -1,4 +1,4 @@
-import entry from '../../../../../migration/shared-backend/entry-stage.cjs';
+import entry from '../../../../../migration/shared-backend/entry-production.cjs';
 import { courses, categories, articles, publishedArticles } from '@/lib/data';
 
 export const runtime = 'nodejs';
