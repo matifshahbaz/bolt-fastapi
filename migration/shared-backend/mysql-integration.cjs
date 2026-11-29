@@ -13,6 +13,8 @@ const { createPaymentService } = require('./payments.cjs');
 const { createAdminService } = require('./admin.cjs');
 const { createAuthLimiter } = require('./limits.cjs');
 const { createHandler } = require('./handler.cjs');
+const { provisionAdmin } = require('./provision-admin.cjs');
+const { initializeEmptyDatabase } = require('./init-production-db.cjs');
 
 async function main() {
   if (process.env.DB_NAME !== 'u688088803_shamatest') {
@@ -21,6 +23,7 @@ async function main() {
   const store = createMysqlStore();
   const marker = crypto.randomUUID();
   const testEmail = 'shama-test-' + marker + '@example.invalid';
+  const provisionEmail = 'shama-admin-' + marker + '@example.invalid';
   const delivered = [];
   const key = signingKey(process.env);
   const limiter = createAuthLimiter({ store, key });
@@ -46,6 +49,16 @@ async function main() {
     // Existing staging databases from the earlier test need this additive column.
     const columns = await store.query("SHOW COLUMNS FROM shama_users LIKE 'is_admin'");
     if (!columns.length) await store.run('ALTER TABLE shama_users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT FALSE');
+    await assert.rejects(() => initializeEmptyDatabase(store), /non-empty/);
+    const provisioned = await provisionAdmin({
+      store, name: 'Test Admin', email: provisionEmail, password: 'test-password-123', adminEmails: [provisionEmail],
+    });
+    const provisionedAuth = createAuthService({ store, key, adminEmails: [provisionEmail] });
+    const adminLogin = await provisionedAuth.login({ email: provisionEmail, password: 'test-password-123' });
+    assert.equal((await provisionedAuth.currentUser('Bearer ' + adminLogin.access_token, true)).id, provisioned.id);
+    await assert.rejects(() => provisionAdmin({
+      store, name: 'Test Admin', email: provisionEmail, password: 'test-password-123', adminEmails: [provisionEmail],
+    }), { status: 409 });
     await assert.rejects(() => auth.register({ full_name: 'Test Admin', email: testEmail, password: 'test-password-123' }), { status: 403 });
     const signup = createAuthService({ store, key });
     const account = await signup.register({
@@ -132,6 +145,7 @@ async function main() {
     // The email and submission ID are generated in this invocation.
     try { if (contactId) await store.run('DELETE FROM shama_contact_messages WHERE submission_id = ?', [contactId]); } catch (_error) {}
     try { await store.run('DELETE FROM shama_users WHERE email = ?', [testEmail]); } catch (_error) {}
+    try { await store.run('DELETE FROM shama_users WHERE email = ?', [provisionEmail]); } catch (_error) {}
     try { await limiter.clear('login', testEmail); await limiter.clear('reset', testEmail); } catch (_error) {}
     await store.close();
   }
