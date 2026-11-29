@@ -17,3 +17,6 @@ export async function PATCH(request, { params }) {
 export async function DELETE(request, { params }) {
   return entry.handle(request, [(await params).finder], publicData);
 }
+export async function OPTIONS(request, { params }) {
+  return entry.handle(request, [(await params).finder], publicData);
+}

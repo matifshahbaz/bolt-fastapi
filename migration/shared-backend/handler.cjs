@@ -60,6 +60,39 @@ function createHandler({ store, key, env = {}, content, catalogs, mailer = null,
   const admin = createAdminService({ store, lms, mailer, now });
   const cloudflare = createCloudflareService({ env, defaults: content, fetcher, now });
   const current = (req, privileged = false) => auth.currentUser(req.headers.get('authorization'), privileged);
+  // Older Shama pages call api.shama.pk from the main domain. Only those
+  // exact origins may read cross-origin responses or perform a preflight.
+  const allowedOrigins = new Set(['https://shama.pk', 'https://www.shama.pk']);
+  function corsHeaders(request) {
+    const origin = request.headers.get('origin');
+    return origin && allowedOrigins.has(origin) ? origin : null;
+  }
+  function withCors(request, response) {
+    const origin = corsHeaders(request);
+    if (!origin) return response;
+    const headers = new Headers(response.headers);
+    headers.set('Access-Control-Allow-Origin', origin);
+    const vary = headers.get('Vary');
+    headers.set('Vary', vary ? vary + ', Origin' : 'Origin');
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
+  function preflight(request) {
+    const origin = corsHeaders(request);
+    const method = (request.headers.get('access-control-request-method') || '').toUpperCase();
+    const requested = (request.headers.get('access-control-request-headers') || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (!origin || !['GET', 'POST', 'PATCH', 'DELETE'].includes(method) ||
+        requested.some(header => !['authorization', 'content-type'].includes(header))) {
+      return json({ detail: 'Origin or request method is not allowed' }, 403);
+    }
+    return new Response(null, { status: 204, headers: {
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+      'Access-Control-Max-Age': '600',
+      'Cache-Control': 'no-store',
+      'Vary': 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers',
+    } });
+  }
 
   async function run(request, path) {
     const method = request.method.toUpperCase();
@@ -158,12 +191,13 @@ function createHandler({ store, key, env = {}, content, catalogs, mailer = null,
     throw new ApiError(404, 'Not found');
   }
   return async (request, path) => {
-    try { return await run(request, path); }
+    if (request.method.toUpperCase() === 'OPTIONS') return preflight(request);
+    try { return withCors(request, await run(request, path)); }
     catch (error) {
-      if (error instanceof ApiError) return json({ detail: error.detail }, error.status);
+      if (error instanceof ApiError) return withCors(request, json({ detail: error.detail }, error.status));
       // Do not leak database, credentials, data or upstream response details.
       console.error('Shama API internal error');
-      return json({ detail: 'Internal server error' }, 500);
+      return withCors(request, json({ detail: 'Internal server error' }, 500));
     }
   };
 }
